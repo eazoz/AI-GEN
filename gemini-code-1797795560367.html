@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluebench – NVIDIA AI Developer Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+:root{--bg:#06122b;--panel:#0b1d44;--panel2:#10285a;--line:#1d3b7a;--text:#e8f0ff;--mute:#8fa8d8;--blue:#2f7bff;--cyan:#38d6ff;--danger:#ff6b81}
+*{box-sizing:border-box}
+html,body,#root{height:100%;margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#10357f 0,transparent 60%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;font-size:15px}
+a{color:var(--cyan)}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:270px 1fr;height:100%}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em}
+.brand span{color:var(--cyan)}
+.menu a,.menu .item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:10px;text-decoration:none;color:var(--text);background:transparent;border:1px solid transparent;cursor:pointer}
+.menu a:hover,.menu .item:hover{background:var(--panel2);border-color:var(--line)}
+.menu small{color:var(--mute)}
+.x{background:none;border:0;color:var(--mute);padding:0 4px}
+.x:hover{color:var(--danger)}
+.main{display:flex;flex-direction:column;min-width:0;height:100%}
+.top{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .sp{flex:1}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:linear-gradient(135deg,var(--blue),#1a56d6);border-color:transparent;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#071840;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.chat{flex:1;overflow:auto;padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:860px;padding:12px 15px;border-radius:14px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#1b4fc4,#2f7bff)}
+.msg.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg.error{align-self:flex-start;background:#3a1020;border:1px solid var(--danger)}
+.msg img{max-width:100%;border-radius:8px;display:block;margin-top:8px}
+pre{background:#041030;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;position:relative;margin:8px 0;white-space:pre}
+code{font-family:'JetBrains Mono',monospace;font-size:13px}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px}
+.empty{margin:auto;text-align:center;color:var(--mute);max-width:440px}
+.empty h2{color:var(--text);font-size:26px;letter-spacing:-.02em;margin:0 0 8px}
+.composer{border-top:1px solid var(--line);padding:12px 18px;background:var(--panel)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+.chip img{height:26px;border-radius:4px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row textarea{resize:none;min-height:46px;max-height:180px}
+.modal{position:fixed;inset:0;background:rgba(2,8,24,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-height:94vh;overflow:auto;width:min(1100px,100%)}
+.card.sm{width:min(480px,100%)}
+.card h3{margin:0 0 12px}
+.field{margin-bottom:12px}
+.field label{display:block;color:var(--mute);margin-bottom:4px;font-size:13px}
+.shot{display:grid;grid-template-columns:1fr 280px;gap:14px}
+.shot canvas{width:100%;border:1px solid var(--line);border-radius:10px;cursor:crosshair;background:#000}
+.note{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.num{background:#ff3b5c;color:#fff;border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.hint{color:var(--mute);font-size:13px}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--cyan);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(max-width:800px){.app{grid-template-columns:1fr}.side{display:none}.shot{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dots span{animation:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useEffect}=React;
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+const DEFAULT_MENU=[
+ {id:1,label:"Evaluate my project",type:"prompt",value:"Evaluate this project. Use the attached screenshot and my numbered notes. For each numbered box, say what is good, what is wrong, and give a concrete fix. End with a score out of 10 and the top 3 priorities."},
+ {id:2,label:"Review code",type:"prompt",value:"Review the attached code for bugs, security issues and readability. Give fixes as code blocks."},
+ {id:3,label:"Write tests",type:"prompt",value:"Write unit tests for the attached code. Explain what each test covers."},
+ {id:4,label:"Explain simply",type:"prompt",value:"Explain this in simple terms, then show a short example."},
+ {id:5,label:"NVIDIA models",type:"url",value:"https://build.nvidia.com/models"}
+];
+const DEFAULT_CFG={
+  url:"https://integrate.api.nvidia.com/v1/chat/completions",
+  model:"meta/llama-3.2-11b-vision-instruct",
+  temp:0.4,
+  max:1024,
+  system:"You are a senior software engineer and UI reviewer. Be concrete and concise."
+};
+const MODELS=[
+  "meta/llama-3.2-11b-vision-instruct",
+  "meta/llama-3.1-70b-instruct",
+  "nvidia/llama-3.1-nemotron-70b-instruct",
+  "qwen/qwen2.5-coder-32b-instruct"
+];
+
+const linkify=t=>t.split(/(https?:\/\/[^\s)]+)/g).map((p,i)=>/^https?:/.test(p)?<a key={i} href={p} target="_blank" rel="noreferrer">{p}</a>:p);
+function Rich({text}){
+  const parts=text.split(/```(?:\w*)\n?([\s\S]*?)```/g);
+  return parts.map((p,i)=>i%2?<Code key={i} code={p.replace(/\n$/,"")}/>:<span key={i}>{linkify(p)}</span>);
+}
+function Code({code}){
+  const [ok,setOk]=useState(false);
+  return <pre><button className="btn copy" onClick={()=>{navigator.clipboard.writeText(code);setOk(true);setTimeout(()=>setOk(false),1200)}}>{ok?"Copied":"Copy"}</button><code>{code}</code></pre>;
+}
+
+function Settings({apiKey,setApiKey,cfg,setCfg,onClose}){
+  const [k,setK]=useState(apiKey);
+  const [c,setC]=useState(cfg);
+  const set=(prop,v)=>setC({...c,[prop]:v});
+  return <div className="modal" onClick={onClose}><div className="card sm" onClick={e=>e.stopPropagation()}>
+    <h3>Settings</h3>
+    <div className="field">
+      <label>NVIDIA API key (RAM only — wiped when you close or refresh)</label>
+      <input type="password" value={k} onChange={e=>setK(e.target.value)} placeholder="nvapi-..." autoComplete="off"/>
+    </div>
+    <div className="field">
+      <label>API URL</label>
+      <input value={c.url} onChange={e=>set("url",e.target.value)}/>
+    </div>
+    <div className="field">
+      <label>Model</label>
+      <input list="models" value={c.model} onChange={e=>set("model",e.target.value)}/>
+      <datalist id="models">{MODELS.map(m=><option key={m} value={m}/>)}</datalist>
+    </div>
+    <div className="field">
+      <label>Temperature: {c.temp}</label>
+      <input type="range" min="0" max="1.5" step="0.1" value={c.temp} onChange={e=>set("temp",+e.target.value)}/>
+    </div>
+    <div className="field">
+      <label>Max tokens</label>
+      <input type="number" value={c.max} onChange={e=>set("max",+e.target.value)}/>
+    </div>
+    <div className="field">
+      <label>System prompt</label>
+      <textarea rows="3" value={c.system} onChange={e=>set("system",e.target.value)}/>
+    </div>
+    <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+      <button className="btn" onClick={onClose}>Cancel</button>
+      <button className="btn pri" onClick={()=>{setApiKey(k.trim());setCfg(c);save("bb_cfg",c);onClose()}}>Save settings</button>
+    </div>
+  </div></div>;
+}
+
+function MenuEditor({menu,setMenu,onClose}){
+  const [f,setF]=useState({label:"",type:"prompt",value:""});
+  const add=()=>{if(!f.label||!f.value)return;const m=[...menu,{...f,id:Date.now()}];setMenu(m);save("bb_menu",m);setF({label:"",type:"prompt",value:""})};
+  return <div className="modal" onClick={onClose}><div className="card sm" onClick={e=>e.stopPropagation()}>
+    <h3>Customize menu</h3>
+    <p className="hint">Prompt items fill the message box. Link items open a web page.</p>
+    <div className="field"><label>Label</label><input value={f.label} onChange={e=>setF({...f,label:e.target.value})}/></div>
+    <div className="field"><label>Type</label><select value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option value="prompt">Prompt</option><option value="url">Link</option></select></div>
+    <div className="field"><label>{f.type==="url"?"URL":"Prompt text"}</label><textarea rows="3" value={f.value} onChange={e=>setF({...f,value:e.target.value})}/></div>
+    <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}><button className="btn" onClick={()=>{setMenu(DEFAULT_MENU);save("bb_menu",DEFAULT_MENU)}}>Reset menu</button><button className="btn" onClick={onClose}>Close</button><button className="btn pri" onClick={add}>Add item</button></div>
+  </div></div>;
+}
+
+function ShotEditor({img,onDone,onCancel}){
+  const cv=useRef(null),im=useRef(new Image());
+  const [boxes,setBoxes]=useState([]);
+  const [cur,setCur]=useState(null);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{im.current.onload=()=>{const c=cv.current;c.width=im.current.width;c.height=im.current.height;setReady(true)};im.current.src=img},[img]);
+  const draw=(bs,tmp)=>{
+    const c=cv.current;if(!c||!ready)return;const g=c.getContext("2d");
+    g.drawImage(im.current,0,0);
+    const lw=Math.max(3,c.width/400);
+    [...bs,...(tmp?[tmp]:[])].forEach((b,i)=>{
+      g.strokeStyle="#ff3b5c";g.lineWidth=lw;g.strokeRect(b.x,b.y,b.w,b.h);
+      const r=lw*5;g.fillStyle="#ff3b5c";g.beginPath();g.arc(b.x,b.y,r,0,7);g.fill();
+      g.fillStyle="#fff";g.font="bold "+r*1.3+"px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(i+1,b.x,b.y);
+    });
+  };
+  useEffect(()=>draw(boxes,cur),[boxes,cur,ready]);
+  const pos=e=>{const c=cv.current,r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
+  const down=e=>{const p=pos(e);setCur({x:p.x,y:p.y,w:0,h:0,note:""})};
+  const move=e=>{if(!cur)return;const p=pos(e);setCur({...cur,w:p.x-cur.x,h:p.y-cur.y})};
+  const up=()=>{if(cur&&Math.abs(cur.w)>8&&Math.abs(cur.h)>8)setBoxes([...boxes,cur]);setCur(null)};
+  const upd=(i,n)=>setBoxes(boxes.map((b,j)=>j===i?{...b,note:n}:b));
+  const finish=()=>{draw(boxes,null);const url=cv.current.toDataURL("image/jpeg",0.85);
+    const notes=boxes.map((b,i)=>`Box ${i+1}: ${b.note||"(no note)"}`).join("\n");onDone(url,notes)};
+  return <div className="modal"><div className="card">
+    <h3>Mark up your screenshot</h3>
+    <div className="shot">
+      <canvas ref={cv} onMouseDown={down} onMouseMove={move} onMouseUp={up} onMouseLeave={up}/>
+      <div>
+        <p className="hint">Drag on the image to draw a box, then describe it here.</p>
+        {boxes.map((b,i)=><div className="note" key={i}><span className="num">{i+1}</span><input value={b.note} placeholder="What should be checked here?" onChange={e=>upd(i,e.target.value)}/><button className="x" onClick={()=>setBoxes(boxes.filter((_,j)=>j!==i))} aria-label="Remove box">✕</button></div>)}
+        <div style={{display:"flex",gap:8,marginTop:12}}><button className="btn" onClick={onCancel}>Discard</button><button className="btn pri" onClick={finish}>Attach to chat</button></div>
+      </div>
+    </div>
+  </div></div>;
+}
+
+function App(){
+  const [apiKey,setApiKey]=useState(""); // RAM only; never saved to localStorage
+  const [cfg,setCfg]=useState(()=>{
+    const saved=LS("bb_cfg",{});
+    const {key:_ignored,...rest}=saved;
+    return {...DEFAULT_CFG,...rest};
+  });
+  const [menu,setMenu]=useState(()=>LS("bb_menu",DEFAULT_MENU));
+  const [msgs,setMsgs]=useState([]);
+  const [input,setInput]=useState("");
+  const [files,setFiles]=useState([]);
+  const [busy,setBusy]=useState(false);
+  const [modal,setModal]=useState("settings");
+  const [shot,setShot]=useState(null);
+  const end=useRef(null),fi=useRef(null);
+  useEffect(()=>{end.current&&end.current.scrollIntoView({behavior:"smooth"})},[msgs,busy]);
+
+  const addFiles=async list=>{
+    for(const f of list){
+      const data=await new Promise(r=>{const fr=new FileReader();f.type.startsWith("image/")?fr.readAsDataURL(f):fr.readAsText(f);fr.onload=()=>r(fr.result)});
+      setFiles(p=>[...p,{name:f.name,kind:f.type.startsWith("image/")?"image":"text",data}]);
+    }
+  };
+  const capture=async()=>{
+    try{
+      const s=await navigator.mediaDevices.getDisplayMedia({video:true});
+      const v=document.createElement("video");v.srcObject=s;await v.play();
+      await new Promise(r=>setTimeout(r,400));
+      const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+      c.getContext("2d").drawImage(v,0,0);s.getTracks().forEach(t=>t.stop());
+      setShot(c.toDataURL("image/png"));
+    }catch(e){setMsgs(m=>[...m,{role:"error",text:"Screen capture was cancelled or blocked. Allow screen sharing in your browser and try again."}])}
+  };
+  const menuClick=it=>{if(it.type==="url")window.open(it.value,"_blank","noopener");else setInput(it.value)};
+
+  const send=async()=>{
+    if(busy||(!input.trim()&&!files.length))return;
+    if(!apiKey){setModal("settings");return}
+    const textFiles=files.filter(f=>f.kind==="text").map(f=>`\n\n--- ${f.name} ---\n${f.data}`).join("");
+    const imgs=files.filter(f=>f.kind==="image");
+    const text=input+textFiles;
+    const userMsg={role:"user",text:input,images:imgs.map(i=>i.data),names:files.map(f=>f.name)};
+    const next=[...msgs,userMsg];
+    setMsgs(next);setInput("");setFiles([]);setBusy(true);
+    const toApi=(m,last)=>{
+      if(m.role!=="user"&&m.role!=="assistant")return null;
+      if(m.role==="assistant")return{role:"assistant",content:m.text};
+      if(last&&imgs.length)return{role:"user",content:[{type:"text",text},...imgs.map(i=>({type:"image_url",image_url:{url:i.data}}))]};
+      return{role:"user",content:last?text:m.text};
+    };
+    const history=next.map((m,i)=>toApi(m,i===next.length-1)).filter(Boolean);
+    try{
+      const res=await fetch(cfg.url,{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+apiKey},
+        body:JSON.stringify({model:cfg.model,messages:[{role:"system",content:cfg.system},...history],temperature:cfg.temp,max_tokens:cfg.max,stream:false})
+      });
+      const j=await res.json();
+      if(!res.ok)throw new Error(j.detail||j.error?.message||JSON.stringify(j));
+      setMsgs(m=>[...m,{role:"assistant",text:j.choices[0].message.content}]);
+    }catch(e){
+      setMsgs(m=>[...m,{role:"error",text:"Request failed: "+e.message+"\n\nIf this says \"Failed to fetch\", NVIDIA blocked direct browser calls (CORS) on this URL."}]);
+    }
+    setBusy(false);
+  };
+
+  return <div className="app">
+    <aside className="side">
+      <div className="brand">Blue<span>bench</span></div>
+      <nav className="menu">
+        {menu.map(it=><div className="item" key={it.id} onClick={()=>menuClick(it)} role="link" tabIndex="0" onKeyDown={e=>e.key==="Enter"&&menuClick(it)}>
+          <span>{it.label}</span><small>{it.type==="url"?"↗":"prompt"}</small>
+          <button className="x" aria-label={"Remove "+it.label} onClick={e=>{e.stopPropagation();const m=menu.filter(x=>x.id!==it.id);setMenu(m);save("bb_menu",m)}}>✕</button>
+        </div>)}
+      </nav>
+      <button className="btn" onClick={()=>setModal("menu")}>Customize menu</button>
+      <button className="btn" onClick={()=>setMsgs([])}>Clear chat</button>
+    </aside>
+    <main className="main">
+      <div className="top">
+        <strong>{cfg.model}</strong><span className="sp"/>
+        <span className="hint">{apiKey?"Key in memory":"No key set"}</span>
+        <button className="btn" onClick={capture}>Take screenshot</button>
+        <button className="btn" onClick={()=>setModal("settings")}>Settings</button>
+      </div>
+      <div className="chat">
+        {!msgs.length&&<div className="empty"><h2>Ask, attach, or show your screen</h2><p>Paste your NVIDIA API key in Settings (it clears when you close or reload the page), then send a prompt.</p></div>}
+        {msgs.map((m,i)=><div key={i} className={"msg "+m.role}>
+          {m.role==="assistant"?<Rich text={m.text}/>:<>{m.text}{m.names&&m.names.length>0&&<div className="hint">Attached: {m.names.join(", ")}</div>}{(m.images||[]).map((s,j)=><img key={j} src={s} alt="attachment"/>)}</>}
+        </div>)}
+        {busy&&<div className="msg assistant"><span className="dots"><span/><span/><span/></span></div>}
+        <div ref={end}/>
+      </div>
+      <div className="composer"
+        onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addFiles([...e.dataTransfer.files])}}>
+        {files.length>0&&<div className="chips">{files.map((f,i)=><span className="chip" key={i}>{f.kind==="image"&&<img src={f.data} alt=""/>}{f.name}<button className="x" aria-label="Remove attachment" onClick={()=>setFiles(files.filter((_,j)=>j!==i))}>✕</button></span>)}</div>}
+        <div className="row">
+          <input ref={fi} type="file" multiple hidden onChange={e=>{addFiles([...e.target.files]);e.target.value=""}}/>
+          <button className="btn" onClick={()=>fi.current.click()}>Attach</button>
+          <textarea rows="1" value={input} placeholder="Message, or drop files here" onChange={e=>setInput(e.target.value)}
+            onPaste={e=>{const f=[...e.clipboardData.files];if(f.length){e.preventDefault();addFiles(f)}}}
+            onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}}}/>
+          <button className="btn pri" disabled={busy} onClick={send}>Send</button>
+        </div>
+      </div>
+    </main>
+    {modal==="settings"&&<Settings apiKey={apiKey} setApiKey={setApiKey} cfg={cfg} setCfg={setCfg} onClose={()=>setModal(null)}/>}
+    {modal==="menu"&&<MenuEditor menu={menu} setMenu={setMenu} onClose={()=>setModal(null)}/>}
+    {shot&&<ShotEditor img={shot} onCancel={()=>setShot(null)} onDone={(url,notes)=>{setFiles(p=>[...p,{name:"screenshot.jpg",kind:"image",data:url}]);if(notes)setInput(v=>(v?v+"\n\n":"")+"My notes on the numbered boxes:\n"+notes);setShot(null)}}/>}
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
